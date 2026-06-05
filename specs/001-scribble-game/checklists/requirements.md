@@ -31,4 +31,4 @@
 
 ## Notes
 
-- All items pass. Ready for `/speckit-plan`.
+- All items pass. Clarified 2026-06-05: polling failure behaviour (FR-004 updated) and late-joiner rejection (FR-011 added). Ready for implementation.

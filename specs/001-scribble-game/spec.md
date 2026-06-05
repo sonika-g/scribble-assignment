@@ -120,6 +120,12 @@ the host tab and confirm both tabs navigate to the game screen.
   as long as the backend is running (in-memory state); no reconnect mechanism is required.
 - A player tries to join with a name that becomes empty after trimming — treated the same
   as a blank name: rejected with a message.
+- The lobby polling call fails (network error or server error) — the UI MUST display an
+  inline error message on the lobby screen and keep the polling interval running so the
+  error clears automatically on the next successful poll.
+- A player tries to join a room that is already active (game has started) — the join
+  MUST be rejected with a visible error message "Game already started"; the player
+  remains on the Join screen.
 
 ---
 
@@ -134,7 +140,9 @@ the host tab and confirm both tabs navigate to the game screen.
 - **FR-003**: Player names MUST be trimmed of leading and trailing whitespace before
   storage; a name that is empty after trimming MUST be rejected.
 - **FR-004**: The lobby participant list MUST refresh automatically at approximately a
-  2-second interval without user action.
+  2-second interval without user action. If a polling call fails, the UI MUST show an
+  inline error message and continue retrying; the error MUST clear on the next
+  successful poll.
 - **FR-005**: The Start Game button MUST be visible and interactive only for the host
   and only when 2 or more players are present in the room.
 - **FR-006**: Non-host players MUST NOT see an interactive Start Game button.
@@ -145,6 +153,8 @@ the host tab and confirm both tabs navigate to the game screen.
   another.
 - **FR-010**: The system MUST return a clear error response when a join is attempted
   with a non-existent room code.
+- **FR-011**: The system MUST reject a join attempt on a room whose status is `"active"`
+  with the message "Game already started"; the player MUST remain on the Join screen.
 
 ### Key Entities
 
@@ -167,6 +177,15 @@ the host tab and confirm both tabs navigate to the game screen.
 - **SC-004**: All invalid inputs (empty/whitespace name, bad room code) produce a visible
   error message without leaving the current screen.
 - **SC-005**: Two rooms created in the same session have no shared participants or state.
+
+---
+
+## Clarifications
+
+### Session 2026-06-05
+
+- Q: When the lobby polling call fails, what should the UI do? → A: Show an inline error message on the lobby; keep the interval running so it auto-recovers.
+- Q: If a player tries to join a room where the game has already started, what should happen? → A: Reject the join with a visible error "Game already started" — player stays on the Join screen.
 
 ---
 
