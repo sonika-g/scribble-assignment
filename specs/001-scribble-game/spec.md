@@ -159,8 +159,9 @@ the host tab and confirm both tabs navigate to the game screen.
 ### Key Entities
 
 - **Room**: Code (4-char), status (`lobby` | `active`), participant list, host participant
-  id, created/updated timestamps.
-- **Participant**: Id, display name (trimmed), host flag, join timestamp.
+  id (`hostId`), created/updated timestamps.
+- **Participant**: Id, display name (trimmed), join timestamp. Host identity is carried
+  on the Room via `hostId`, not as a flag on Participant.
 
 ---
 

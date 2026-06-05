@@ -25,8 +25,8 @@ and testing of each story.
 
 **Purpose**: Confirm the starter runs before any changes are made.
 
-- [ ] T001 Start backend (`cd backend && npm run dev`) and confirm `http://localhost:3001/health` returns `{ "ok": true }`
-- [ ] T002 Start frontend (`cd frontend && npm run dev`) and confirm `http://localhost:5173` shows the Start screen
+- [x] T001 Start backend (`cd backend && npm run dev`) and confirm `http://localhost:3001/health` returns `{ "ok": true }`
+- [x] T002 Start frontend (`cd frontend && npm run dev`) and confirm `http://localhost:5173` shows the Start screen
 
 ---
 
@@ -36,8 +36,8 @@ and testing of each story.
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete.
 
-- [ ] T003 [P] Extend `RoomStatus` to `"lobby" | "active"` and add `hostId: string` to `Room` and `RoomSnapshot` interfaces in `backend/src/models/game.ts`
-- [ ] T004 [P] Add `hostId: string` to the `RoomSnapshot` interface and widen the `status` field type to include `"active"` in `frontend/src/services/api.ts`
+- [x] T003 [P] Extend `RoomStatus` to `"lobby" | "active"` and add `hostId: string` to `Room` and `RoomSnapshot` interfaces in `backend/src/models/game.ts`
+- [x] T004 [P] Add `hostId: string` to the `RoomSnapshot` interface and widen the `status` field type to include `"active"` in `frontend/src/services/api.ts`
 
 **Checkpoint**: Data model updated — user story implementation can begin.
 
@@ -53,9 +53,9 @@ shows Alice and the room code. Try submitting a blank name — confirm inline er
 
 ### Implementation for User Story 1
 
-- [ ] T005 [US1] Require trimmed non-empty `playerName` in `createRoomSchema` — change `z.string().optional()` to `z.string().min(1, "Player name cannot be empty")` with `.transform(s => s.trim())` in `backend/src/api/schemas.ts`
-- [ ] T006 [US1] In `createParticipant`, trim the name before storing; in `createRoom`, set `hostId: participant.id` on the new room; in `toRoomSnapshot`, include `hostId: room.hostId` in the returned object — all in `backend/src/services/roomStore.ts`
-- [ ] T007 [US1] In `CreateRoomPage`, trim the `playerName` state value before calling `roomStore.createRoom`; if the trimmed value is empty, set an inline error and return early without calling the API — in `frontend/src/pages/CreateRoomPage.tsx`
+- [x] T005 [US1] Require trimmed non-empty `playerName` in `createRoomSchema` — change `z.string().optional()` to `z.string().min(1, "Player name cannot be empty")` with `.transform(s => s.trim())` in `backend/src/api/schemas.ts`
+- [x] T006 [US1] In `createParticipant`, trim the name before storing; in `createRoom`, set `hostId: participant.id` on the new room; in `toRoomSnapshot`, include `hostId: room.hostId` in the returned object — all in `backend/src/services/roomStore.ts`
+- [x] T007 [US1] In `CreateRoomPage`, trim the `playerName` state value before calling `roomStore.createRoom`; if the trimmed value is empty, set an inline error and return early without calling the API — in `frontend/src/pages/CreateRoomPage.tsx`
 
 **Checkpoint**: User Story 1 independently functional — room creation, host assignment,
 and name validation all work.
@@ -72,8 +72,9 @@ confirm both names appear in the lobby. Try a non-existent code and a blank name
 
 ### Implementation for User Story 2
 
-- [ ] T008 [US2] Require trimmed non-empty `playerName` in `joinRoomSchema` — same change as T005 for the join schema — in `backend/src/api/schemas.ts`
-- [ ] T009 [US2] In `JoinRoomPage`, trim the `playerName` state value before calling `roomStore.joinRoom`; if the trimmed value is empty, set an inline error and return early — in `frontend/src/pages/JoinRoomPage.tsx`
+- [x] T008 [US2] Require trimmed non-empty `playerName` in `joinRoomSchema` — same change as T005 for the join schema — in `backend/src/api/schemas.ts`
+- [x] T009 [US2] In `JoinRoomPage`, trim the `playerName` state value before calling `roomStore.joinRoom`; if the trimmed value is empty, set an inline error and return early — in `frontend/src/pages/JoinRoomPage.tsx`
+- [x] T009b [US2] In `joinRoom()` in `backend/src/services/roomStore.ts`, check `room.status === "active"` after the null check and return `{ error: "ROOM_ACTIVE" } as const`; in the `POST /:code/join` handler in `backend/src/api/rooms.ts`, check for this error value and throw `HttpError(400, "Game already started")` — covers FR-011
 
 **Checkpoint**: User Stories 1 and 2 both work independently — two players can join
 the same room and see each other.
@@ -91,7 +92,7 @@ host tab shows the new participant without any interaction.
 
 ### Implementation for User Story 3
 
-- [ ] T010 [US3] In `LobbyPage`, add a `useEffect` that starts a `setInterval` (2 000 ms) calling `roomStore.fetchRoom()` on mount; clear the interval with `clearInterval` on unmount; inside the interval callback, check if `room?.status === "active"` and call `navigate("/game")` if so; remove the manual Refresh button handler and the related button (or keep it as a visible-only backup) — in `frontend/src/pages/LobbyPage.tsx`
+- [x] T010 [US3] In `LobbyPage`, add a `useEffect` that starts a `setInterval` (2 000 ms) on mount; each tick calls `roomStore.fetchRoom()` inside a try/catch — on success clear any poll error state and navigate to `/game` if `room.status === "active"`; on failure set a local `pollError` string shown as an inline message (error clears on next successful poll); clear the interval with `clearInterval` on unmount; remove the manual Refresh button — in `frontend/src/pages/LobbyPage.tsx`
 
 **Checkpoint**: Lobby auto-refreshes every ~2 s and all players navigate to `/game`
 once status becomes active.
@@ -108,12 +109,12 @@ joiner tab shows none. Click Start in host tab — both tabs navigate to `/game`
 
 ### Implementation for User Story 4
 
-- [ ] T011 [US4] Add `startRoomSchema = z.object({ participantId: z.string().min(1) })` in `backend/src/api/schemas.ts`
-- [ ] T012 [US4] Add `startRoom(code: string, participantId: string)` function to `backend/src/services/roomStore.ts`: fetch the room (404 if missing), check `participantId === room.hostId` (throw `HttpError(403, "Only the host can start")` if not), check `room.participants.length >= 2` (throw `HttpError(400, "Need at least 2 players")` if not), set `room.status = "active"`, call `saveRoom`, return the updated snapshot
-- [ ] T013 [US4] Add `POST /rooms/:code/start` route to `backend/src/api/rooms.ts`: parse `code` from params (uppercase), parse body with `startRoomSchema`, call `startRoom(code, participantId)`, respond 200 with `{ room: snapshot }`
-- [ ] T014 [P] [US4] Add `startGame(code: string, participantId: string)` method to the `api` object in `frontend/src/services/api.ts` that calls `POST /rooms/:code/start` with `{ participantId }` and returns `{ room: RoomSnapshot }`
-- [ ] T015 [US4] Add `async startGame()` method to the `RoomStore` class in `frontend/src/state/roomStore.ts`: call `api.startGame(this.state.room.code, this.state.participantId)` inside `withLoading`, then call `setRoomSnapshot` with the result
-- [ ] T016 [US4] In `LobbyPage`, derive `isHost = participantId === room.hostId` and `canStart = isHost && room.participants.length >= 2`; render the Start Game button only when `isHost`; disable it when `!canStart`; on click, call `roomStore.startGame()` (navigation is handled by the polling interval from T010) — in `frontend/src/pages/LobbyPage.tsx`
+- [x] T011 [US4] Add `startRoomSchema = z.object({ participantId: z.string().min(1) })` in `backend/src/api/schemas.ts`
+- [x] T012 [US4] Add `startRoom(code: string, participantId: string)` function to `backend/src/services/roomStore.ts`: fetch the room (404 if missing), check `participantId === room.hostId` (throw `HttpError(403, "Only the host can start")` if not), check `room.participants.length >= 2` (throw `HttpError(400, "Need at least 2 players")` if not), set `room.status = "active"`, call `saveRoom`, return the updated snapshot
+- [x] T013 [US4] Add `POST /rooms/:code/start` route to `backend/src/api/rooms.ts`: parse `code` from params (uppercase), parse body with `startRoomSchema`, call `startRoom(code, participantId)`, respond 200 with `{ room: snapshot }`
+- [x] T014 [P] [US4] Add `startGame(code: string, participantId: string)` method to the `api` object in `frontend/src/services/api.ts` that calls `POST /rooms/:code/start` with `{ participantId }` and returns `{ room: RoomSnapshot }`
+- [x] T015 [US4] Add `async startGame()` method to the `RoomStore` class in `frontend/src/state/roomStore.ts`: call `api.startGame(this.state.room.code, this.state.participantId)` inside `withLoading`, then call `setRoomSnapshot` with the result
+- [x] T016 [US4] In `LobbyPage`, derive `isHost = participantId === room.hostId` and `canStart = isHost && room.participants.length >= 2`; render the Start Game button only when `isHost`; disable it when `!canStart`; on click, call `roomStore.startGame()` (navigation is handled by the polling interval from T010) — in `frontend/src/pages/LobbyPage.tsx`
 
 **Checkpoint**: All four user stories work independently — full Scenario 1 flow passes.
 
@@ -123,9 +124,9 @@ joiner tab shows none. Click Start in host tab — both tabs navigate to `/game`
 
 **Purpose**: End-to-end verification and build confirmation.
 
-- [ ] T017 Walk through all scenarios in `specs/001-scribble-game/quickstart.md` with two browser tabs — all acceptance scenarios must pass
-- [ ] T018 [P] Run `cd backend && npm run build` — must exit 0 with no TypeScript errors
-- [ ] T019 [P] Run `cd frontend && npm run build` — must exit 0 with no TypeScript errors
+- [x] T017 Walk through all scenarios in `specs/001-scribble-game/quickstart.md` with two browser tabs — all acceptance scenarios must pass
+- [x] T018 [P] Run `cd backend && npm run build` — must exit 0 with no TypeScript errors
+- [x] T019 [P] Run `cd frontend && npm run build` — must exit 0 with no TypeScript errors
 
 ---
 
